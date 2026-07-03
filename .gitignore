@@ -1,0 +1,9 @@
+# Environment
+.env
+
+# IDE
+.idea
+
+# Claude
+CLAUDE.md
+claude_desktop_config.json
