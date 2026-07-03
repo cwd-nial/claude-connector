@@ -20,7 +20,7 @@ This lets Claude Desktop read and act on GitHub issues, PRs, and repos directly 
 3. Merge the `mcpServers.github` entry into your actual Claude Desktop config file (find its location via Claude Desktop's Settings > Developer), or point Claude Desktop at this file directly if you don't already have one.
 4. Fully quit Claude Desktop (not just close the window) and relaunch it — config changes aren't picked up otherwise. The `github` MCP server should appear as connected.
 
-Note: the token is set inline as `GITHUB_PERSONAL_ACCESS_TOKEN=<token>` in the `-e` arg, rather than via a separate `"env"` block. Claude Desktop doesn't reliably forward a separate `"env"` block into the `docker` subprocess's environment, so the plain `-e NAME` (no value) form silently falls back to unauthenticated, public-only access. Setting `NAME=value` directly in the arg avoids that.
+Note: the token is set inline as the bare value right after `-e` (not `GITHUB_PERSONAL_ACCESS_TOKEN=<token>`, and not via a separate `"env"` block). Claude Desktop doesn't reliably forward a separate `"env"` block into the `docker` subprocess's environment, so `-e GITHUB_PERSONAL_ACCESS_TOKEN` (name only) or `-e GITHUB_PERSONAL_ACCESS_TOKEN=<token>` both silently fall back to unauthenticated, public-only access. Confirmed by testing: only passing the raw PAT directly as the `-e` value results in successful auth and access to private repos.
 
 `claude_desktop_config.json` is gitignored since it holds a real token — never commit it. Only `claude_desktop_config.example.json` is tracked.
 
