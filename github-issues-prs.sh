@@ -95,19 +95,21 @@ while :; do
   [[ "$count" -eq 0 ]] && break
 
   # The /issues endpoint returns both issues and PRs; PRs carry a "pull_request" key.
-  echo "$response" | python3 - "$FILTER" <<'PYEOF'
+  # Note: `python3 - <<HEREDOC` would consume stdin for the script itself,
+  # so the JSON is piped and the code passed via -c instead.
+  echo "$response" | python3 -c "
 import json, sys
 filter_mode = sys.argv[1]
 data = json.load(sys.stdin)
 for item in data:
-    is_pr = "pull_request" in item
-    if filter_mode == "issues" and is_pr:
+    is_pr = 'pull_request' in item
+    if filter_mode == 'issues' and is_pr:
         continue
-    if filter_mode == "prs" and not is_pr:
+    if filter_mode == 'prs' and not is_pr:
         continue
-    kind = "PR" if is_pr else "Issue"
-    print(f"[{kind}] #{item['number']} {item['title']} ({item['html_url']})")
-PYEOF
+    kind = 'PR' if is_pr else 'Issue'
+    print(f\"[{kind}] #{item['number']} {item['title']} ({item['html_url']})\")
+" "$FILTER"
 
   [[ "$count" -lt 100 ]] && break
   page=$((page + 1))
